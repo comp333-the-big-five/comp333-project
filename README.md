@@ -3,17 +3,9 @@
 Regression task: predict the price of a used car, using three datasets taken from Kaggle
 (Autotrader Ontario, Cars.com USA, Craigslist USA). Phase 1 is delivered as a PDF report. This repository contains the data pipeline and tests used to support those results.
 
-## Open the project
+## Setup
 
-Go to the project folder:
-
-   ```
-    git clone <repo URL>
-    cd <repo folder name>
-    code .
-   ```
-
-Get the data:
+### Get the data:
 
    ```
     pip install kagglehub
