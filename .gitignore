@@ -1,0 +1,8 @@
+data/
+downloads/
+db/
+__pycache__/
+.pytest_cache/
+.venv/
+kaggle.json
+.env
