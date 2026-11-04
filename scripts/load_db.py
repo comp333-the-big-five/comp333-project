@@ -7,7 +7,8 @@
 
 One table per CSV, named after its folder and file (e.g. craigslist_usa_vehicles).
 Every column is stored as TEXT exactly as it appears in the CSV, so loading never
-changes a value. Empty fields become NULL. Cleaning and unit conversion happen later.
+changes a value. Empty fields become NULL, and stray spaces around column names are
+trimmed (the Autotrader header has several). Cleaning and unit conversion happen later.
 
 Note: bytes that are not valid UTF-8 are replaced instead of crashing the load.
 """
@@ -51,6 +52,7 @@ def load_all() -> None:
             encoding_errors="replace",
         )
         for chunk in reader:
+            chunk.columns = [str(c).strip() for c in chunk.columns]
             chunk.to_sql(table, con, if_exists="append", index=False)
             rows += len(chunk)
         print(f"{table}: {rows:,} rows from {f.relative_to(ROOT).as_posix()}")
