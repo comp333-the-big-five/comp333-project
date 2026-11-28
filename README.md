@@ -46,3 +46,27 @@ Optional: export the combined table to a CSV file to open in a spreadsheet:
    ```
     sqlite3 -header -csv db/cars.sqlite "SELECT * FROM combined_cars" > combined_cars.csv
    ```
+
+## Phase II (`phaseII/`)
+
+Data cleaning and the fixed test set, built from the **same files as the Phase 1 report**:
+Craigslist = Kaggle `austinreese/craigslist-carstrucks-data` **version 10** (426,880 rows, 26 columns);
+USD to CAD at the Bank of Canada annual averages (1.2535 for 2021, 1.3497 for 2023).
+
+| File | What it is |
+|---|---|
+| `section_d_analysis.py` | Phase 1 Section 4 (Data Preparation) analysis: every figure in that section |
+| `dc_pipeline.py` | Phase 2 data cleaning. Imports the Phase 1 functions from `section_d_analysis.py`, so keep both files together |
+| `dc_output/test.parquet` | Fixed test set: 47,614 vehicles, one row each. Never clean it or re-split it |
+| `dc_output/train_raw.parquet` | 375,218 uncleaned training rows (baseline) |
+| `dc_output/train_dc.parquet` | 189,575 cleaned training rows |
+| `dc_output/dc_log.csv`, `dc_summary.md` | Rows removed per cleaning step, and why |
+| `partA_baseline.ipynb` | Part A (Colab): checks the split, `score()` function, baseline and cleaned scores |
+
+Rebuild the cleaning outputs (the first command downloads the pinned versions into the kagglehub cache):
+
+   ```
+    pip install kagglehub pandas numpy scikit-learn pyarrow
+    python -c "import kagglehub as k; [k.dataset_download(s) for s in ['austinreese/craigslist-carstrucks-data/versions/10', 'farhanhossein/used-vehicles-for-sale/versions/1', 'taeefnajib/used-car-price-prediction-dataset/versions/1']]"
+    python phaseII/dc_pipeline.py
+   ```

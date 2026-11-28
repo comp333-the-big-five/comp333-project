@@ -1,7 +1,21 @@
 #!/usr/bin/env python3
 """
-Phase 2: data cleaning (DC) pipeline
+Phase 2: data cleaning (DC) pipeline.
 
+Builds the three files the modelling team trains and evaluates on:
+
+    dc_output/test.parquet       fixed held-out test set (split BEFORE any cleaning, one row per vehicle)
+    dc_output/train_raw.parquet  training rows, minimal processing only (numbers parsed, NaN allowed)
+    dc_output/train_dc.parquet   the same training rows after full cleaning (no NaN)
+    dc_output/dc_log.csv         row counts after every DC step, per source
+    dc_output/sample/            the three parquet files at 10,000 rows each
+    dc_output/dc_summary.md      slide-ready summary
+
+Run
+    python dc_pipeline.py                          # full data (~1-2 min)
+    python dc_pipeline.py --cl-sample 50000 --out dc_output_50k   # quick check on 50k Craigslist rows
+
+Needs only pandas, numpy, scikit-learn and pyarrow. Seed 0 everywhere.
 """
 
 import argparse
@@ -29,36 +43,57 @@ PHASE1_SCRIPT = HERE / "section_d_analysis.py"
 CACHE = Path("~/.cache/kagglehub/datasets").expanduser()
 DEFAULT_PATHS = {
     "craigslist": CACHE / "austinreese/craigslist-carstrucks-data/versions/10/vehicles.csv",
+    # (4.1.4) the raw Toronto file, NOT formattedData.xlsx: its fill-in rules are undocumented
     "toronto": CACHE / "farhanhossein/used-vehicles-for-sale/versions/1/originalData.csv",
     "carscom": CACHE / "taeefnajib/used-car-price-prediction-dataset/versions/1/used_cars.csv",
 }
 SOURCES = ["craigslist", "toronto", "carscom"]
 
+# Shared output schema: same columns, same order in all three parquet files.
 SCHEMA = ["price_cad", "km", "year", "listing_year", "make", "model", "fuel", "transmission",
           "condition", "drive", "type", "title_status", "cylinders", "source", "km_imputed", "group_id"]
 CATS = ["make", "model", "fuel", "transmission", "condition", "drive", "type", "title_status"]
 
+# (4.1.2) text placeholders that mean "missing" (Cars.com en dash and "not supported"; Craigslist model "-")
 TEXT_PLACEHOLDERS = {"–", "-", "not supported"}
 
+# (4.3, 4.5) a test row must be "minimally valid": these are the Phase 1 test-set bounds
 VALID_PRICE_USD = (1_000, 80_000)
 VALID_KM_MAX = 2_000_000
 
-KM_PER_YEAR_MAX = 80_000
-CTX_MIN_GROUP = 20
-CTX_ROBUST_Z = 3.5
+# (4.3, "Decision" + findings) inspection-list rules applied in Phase 2
+KM_PER_YEAR_MAX = 80_000          # usage vs age
+CTX_MIN_GROUP = 20                # contextual peer group make + model + year, at least 20 listings
+CTX_ROBUST_Z = 3.5                # robust z = (price - median) / (1.4826 * MAD)
+# The contextual rule runs on Craigslist only. On Toronto, dealer prices are so tightly bunched (small
+# MAD) that it flagged real high-end trims (2021 Civic at 75k, Bronco Raptor, Wrangler 392) rather than
+# errors; Cars.com is small and luxury-heavy, so few make+model+year groups reach 20 listings.
 CTX_SOURCES = {"craigslist"}
+# For Toronto and Cars.com it is replaced by an explicit typo rule (4.3 findings: the 2012 Mazda3 whose
+# price, 135,000, is almost its mileage, 134,980 km): remove a row when price and mileage agree within
+# 1 %, i.e. |price - mileage| / mileage < 0.01. Compared in the units the seller typed (CAD and km for
+# Toronto, USD and miles for Cars.com), since the typo happens before any conversion. Rows whose
+# mileage was imputed are not tested (the seller never typed that mileage).
 TYPO_SOURCES = {"toronto", "carscom"}
 TYPO_REL_DIFF = 0.01
-TYPO_PEER_MULT = 3
-TYPO_PEER_MIN = 5
+TYPO_PEER_MULT = 3      # and price > 3 x median price of the same make + year (same source, train only)
+TYPO_PEER_MIN = 5       # peer group of at least 5 listings
 
+# (4.1.2) keyboard / repeated-digit odometer sentinels (miles) found in Phase 1. A US listing showing
+# one of these is not a real reading, so it is kept out of the test pool (it stays in train_raw).
 ODOMETER_SENTINELS_MI = [1, 11, 111, 1111, 11111, 111111, 1234, 12345, 123456, 1234567,
                          9999, 99999, 999999, 9999999]
 US_SOURCES = {"craigslist", "carscom"}
-NON_VEHICLE = r"welder|dolly|trailer"
+NON_VEHICLE = r"welder|dolly|trailer"   # "super welder", "tow dolly", cargo trailers listed as cars
 MIN_YEAR = 1950
 
+# (4.4.3) Toronto Drivetrain uses 4x4 / 4X4 / 4WD for the same thing (after lowercasing: 4x4, 4wd)
+# "awd" -> "4wd" as well: Craigslist has no awd level (its sellers pick 4wd for AWD cars), so a
+# separate awd level would exist only in Toronto and act as a second source flag. "2wd" (4 rows) is kept.
 TORONTO_DRIVE = {"4x4": "4wd", "4wd": "4wd", "awd": "4wd"}
+# (4.4.3) Toronto Fuel Type has 15 labels; map them (and Cars.com's fuel_type) onto Craigslist's
+# categories gas / diesel / hybrid / electric / other. Flex-fuel cars are gasoline cars that can also
+# take E85, so they map to gas. Anything not listed falls back to "other".
 FUEL_MAP = {
     "gas": "gas", "gasoline": "gas", "gasoline fuel": "gas", "regular unleaded": "gas",
     "premium unleaded": "gas", "flexible": "gas", "e85- gasoline(flex fuel)": "gas", "e85 flex fuel": "gas",
@@ -68,10 +103,18 @@ FUEL_MAP = {
     "gaseous fuel compatible": "other", "other": "other",
 }
 
+# Decision (not in the brief, flagged in dc_summary.md): the test set gets the same stat-free,
+# row-by-row FORMATTING as train_dc (text placeholders -> "unknown", 4.4.3 label mapping), because the
+# schema allows NaN in train_raw only and a model must see the same labels in train and test.
+# No row is removed and no statistic is learned from test. Set to False to keep raw Toronto labels.
 NORMALIZE_TEST_LABELS = True
 
+# Decision (flagged): a repost that has no valid VIN but has exactly the same attribute key as a
+# listing WITH a valid VIN is the same vehicle, so it joins that VIN's group. Without this, one car
+# posted with and without its VIN could land in both train and test.
 LINK_REPOSTS_WITHOUT_VIN = True
 
+# Phase 1 figures used to check this script (report Tables 4.2, 4.5; section_d_output.txt)
 PHASE1_EXPECTED = {
     "craigslist": {"raw": 426_880, "after_null": 392_812, "removed_outliers": 22_446, "retained": 370_366},
     "toronto": {"raw": 24_198, "after_null": 24_198, "removed_outliers": 676, "retained": 23_522},
@@ -80,10 +123,13 @@ PHASE1_EXPECTED = {
 PHASE1_TOTAL_RETAINED = 397_831
 
 
-PHASE1_FUNCS = {"r", "pct", "to_num", "pick", "norm_make", "norm_trans",
-                "harmonize_cl", "harmonize_cc", "harmonize_to",
-                "null_handling",
-                "examples", "outliers"}
+# =============================================================================
+# Reuse Phase 1 code (section_d_analysis.py) without running or modifying it
+# =============================================================================
+PHASE1_FUNCS = {"r", "pct", "to_num", "pick", "norm_make", "norm_trans",            # helpers
+                "harmonize_cl", "harmonize_cc", "harmonize_to",                     # section 3
+                "null_handling",                                                    # section 5
+                "examples", "outliers"}                                             # section 6
 PHASE1_CONSTS = {"USD_CAD", "MI_TO_KM", "TORONTO_LISTING_YEAR", "CARSCOM_RATE_YEAR",
                  "MAKE_ALIASES", "SHOW"}
 
@@ -134,6 +180,7 @@ class Phase1:
         raise AttributeError(name)
 
 
+# Small helpers
 def say(msg=""):
     print(msg, flush=True)
 
@@ -175,28 +222,33 @@ def detail(counts, what):
     return f"{what}: " + (", ".join(parts) if parts else "none")
 
 
+# Step 1. Load and harmonize
 def load(paths, cl_sample):
+    # Phase 1 section 1: Craigslist is read without the free-text description (most of the 1.45 GB)
     head = pd.read_csv(paths["craigslist"], nrows=5)
     keep = [c for c in head.columns if c != "description"]
     CL = pd.read_csv(paths["craigslist"], usecols=keep, low_memory=False)
     if cl_sample:
         CL = CL.sample(n=min(cl_sample, len(CL)), random_state=SEED).sort_index()
     TO = pd.read_csv(paths["toronto"], low_memory=False)
-    TO.columns = TO.columns.str.strip()
+    TO.columns = TO.columns.str.strip()   # (4.4.2) 10 of 17 Toronto column names start with a space
     CC = pd.read_csv(paths["carscom"], low_memory=False)
     return CL, TO, CC
 
 
 def harmonize(P1, CL, TO, CC):
+    # (4.4.1) Bank of Canada ANNUAL-AVERAGE rates, not a spot rate: Craigslist postings are all 2021
+    # (1.2535); Cars.com has no collection date, 2023 assumed (1.3497). Checked, not redefined here.
     assert P1.USD_CAD[2021] == 1.2535 and P1.USD_CAD[2023] == 1.3497 and P1.CARSCOM_RATE_YEAR == 2023
-    assert P1.MI_TO_KM == 1.609344
+    assert P1.MI_TO_KM == 1.609344   # (4.4.1) miles -> km
 
-    cl = P1.harmonize_cl(CL)
+    cl = P1.harmonize_cl(CL)          # Phase 1 section 3 (make aliases, transmission mapping, km, CAD)
     cl["src_row"] = CL.index
     to = P1.harmonize_to(TO)
     to["src_row"] = TO.index
+    # Toronto Drivetrain goes into `drive` (lowercased only here; normalized in step 5f, 4.4.3)
     to["drive"] = TO["Drivetrain"]
-    to["engine_raw"] = TO["Engine"]
+    to["engine_raw"] = TO["Engine"]     # kept only to parse cylinders (step 5e0); not in the schema
     cc = P1.harmonize_cc(CC)
     cc["src_row"] = CC.index
     cc["engine_raw"] = CC["engine"]
@@ -205,12 +257,15 @@ def harmonize(P1, CL, TO, CC):
             raise RuntimeError(f"Phase 1 harmonize failed for {name}")
 
     H = pd.concat([cl, to, cc], ignore_index=True)
+    # Schema: categories are lowercase strings; a literal "nan" left by astype(str) is a missing value
     for c in CATS:
         if c not in H:
             H[c] = np.nan
         s = H[c]
         low = s.astype(str).str.strip().str.lower()
         H[c] = low.where(s.notna() & ~low.isin(["nan", "none", ""]), np.nan)
+    # (4.4.2) Craigslist cylinders: "6 cylinders" -> 6, "other" -> missing (parsed by Phase 1); stored
+    # as a category string ("6") so that "unknown" can be added in train_dc
     H["cylinders"] = H["cylinders"].map(lambda v: np.nan if pd.isna(v) else str(int(v)))
     H["km_imputed"] = False
     for c in ["VIN", "state", "price_usd", "odometer_mi", "engine_raw"]:
@@ -219,6 +274,10 @@ def harmonize(P1, CL, TO, CC):
     return H
 
 
+# (4.4.2 "formats ... will be added in Phase 2") Toronto Engine and Cars.com engine hold the cylinder
+# count as text: "4 Cylinder Engine", "2.0L 4cyl", "I-4 cyl", "V6 Cylinder Engine", "1.5L I4 16V".
+# Tried in order: "(\d+)\s*cyl" (case-insensitive), then "[VIW]-?(\d+)\b" (upper case only, so that
+# letters inside words never match). Only real cylinder counts are accepted.
 CYL_PATTERNS = [re.compile(r"(\d+)\s*cyl", re.I), re.compile(r"[VIW]-?(\d+)\b")]
 CYL_VALID = {2, 3, 4, 5, 6, 8, 10, 12, 16}
 ENGINE_SOURCES = {"toronto", "carscom"}
@@ -240,14 +299,21 @@ def parse_cylinders(d):
     return d, per_source(d, d.index.isin(ok[ok].index)), int(rejected.sum())
 
 
+# Step 2. group_id = one physical vehicle
 def make_group_id(H):
     vin = H["VIN"].astype(str).str.strip().str.upper().where(H["VIN"].notna())
+    # A valid VIN has 17 characters from the VIN alphabet (no I, O, Q). This rejects short placeholders
+    # such as "1234567" and text such as "AFFORDABLEQUALITY" / "NOTAVAILABLE12345".
     well_formed = vin.str.fullmatch(r"[A-HJ-NPR-Z0-9]{17}", na=False)
+    # (3.3) placeholders 00000000000000000 / 11111111111111111: one character repeated
     repeated = well_formed & vin.map(lambda v: isinstance(v, str) and len(set(v)) == 1)
+    # (3.3) "VIN -> manufacturer is violated by 35 VINs": a VIN shared by unrelated makes is a placeholder
     makes_per_vin = H.loc[well_formed].groupby(vin[well_formed])["make"].nunique()
     shared = vin.map(makes_per_vin).gt(1).fillna(False).astype(bool)
     valid_vin = well_formed & ~repeated & ~shared
 
+    # Otherwise: hash of the attribute key used for the Phase 1 duplicate count (4.3, finding 7)
+    #   Craigslist (price, year, make, model, odometer, state); Toronto / Cars.com (price, year, make, model, km)
     is_cl = H["source"].eq("craigslist")
     key_frame = pd.DataFrame({
         "source": H["source"],
@@ -275,15 +341,20 @@ def make_group_id(H):
     return gid, stats
 
 
+# Step 3. Test split before any cleaning
 def minimally_valid(H, usd_cad_2023):
+    # (4.5) Phase 1 test pool: price 1,000-80,000 USD (CAD equivalent at the 2023 rate for Toronto,
+    # as in Phase 1 section 6a), mileage present and below 2 million km.
     lo, hi = VALID_PRICE_USD
     price_ok = np.where(H["source"].eq("toronto"),
                         H["price_cad"].between(lo * usd_cad_2023, hi * usd_cad_2023),
                         H["price_usd"].between(lo, hi))
-    km_ok = H["km"].gt(0) & H["km"].lt(VALID_KM_MAX)
+    km_ok = H["km"].gt(0) & H["km"].lt(VALID_KM_MAX)   # 0 km is a disguised missing value (4.1.2)
+    # (4.1.2) US odometer sentinels (999,999 mi etc.) are placeholders, not readings: not a valid test row
     sentinel = H["source"].isin(US_SOURCES) & H["odometer_mi"].isin(ODOMETER_SENTINELS_MI)
-    year_ok = H["year"].notna()
+    year_ok = H["year"].notna()   # Phase 1 4.5 also required a model year; test must have no NaN
     valid = pd.Series(price_ok, index=H.index) & km_ok & ~sentinel & year_ok
+    # rows that pass every other test-pool condition and are excluded only for the sentinel
     sentinel_only = pd.Series(price_ok, index=H.index) & km_ok & year_ok & sentinel
     return valid, sentinel_only
 
@@ -293,10 +364,12 @@ def split_test(H, valid):
     gss = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=SEED)
     _, te = next(gss.split(V, groups=V["group_id"]))
     test_groups = pd.Index(V["group_id"].iloc[te].unique())
+    # one row per vehicle in test (the first listing in file order)
     test = V.iloc[te].drop_duplicates("group_id", keep="first")
     return test, test_groups
 
 
+# Shared row-level formatting
 def recode_placeholders(d):
     """(4.1.2) text placeholders -> missing. Returns the frame and the count per source."""
     d = d.copy()
@@ -339,22 +412,27 @@ def format_test(test):
     t, _ = recode_placeholders(test)
     if NORMALIZE_TEST_LABELS:
         t, _ = normalize_labels(t)
-    t, _, _ = parse_cylinders(t)
+    t, _, _ = parse_cylinders(t)   # deterministic text parse, same as train_dc step e0
     for c in CATS + ["cylinders"]:
         t[c] = t[c].fillna("unknown")
     t["km_imputed"] = False
     return t
 
 
+# Step 5. Cleaning (train only)
 def clean(P1, train_raw, log):
     d = train_raw.copy()
     info = {}
 
+    # 5a. Null handling (4.1, Table 4.2)
     d, ph = recode_placeholders(d)
     log.add("a1", "4.1.2", "text placeholders ('–', '-', 'not supported') -> missing", d,
             detail(ph, "rows recoded"))
     info["placeholders"] = ph
 
+    # Phase 1 null_handling, per source as in Phase 1: price <= 0 -> drop (disguised missing target),
+    # year missing -> drop, km <= 0 / missing -> median km of the same model year (computed on THIS
+    # train frame only), km_imputed flag, categorical missing -> "unknown".
     parts, nh = [], {}
     for s in SOURCES:
         part = d[d["source"].eq(s)]
@@ -377,6 +455,9 @@ def clean(P1, train_raw, log):
     info.update(dropped_price=dropped_price, dropped_year=dropped_year, imputed=imputed,
                 unknown={s: nh[s]["categorical filled with 'unknown'"] for s in nh})
 
+    # 5b. Outliers (4.3, Table 4.5)
+    # Phase 1 outliers(): Craigslist -> domain rule (price 1,000-80,000 USD, odometer 1,000-400,000 mi);
+    # Toronto / Cars.com -> outside 1.5 x IQR of log(price_cad), bounds from THIS train frame per source.
     keep, removed, bounds = [], {}, {}
     for s in SOURCES:
         part = d[d["source"].eq(s)]
@@ -394,6 +475,7 @@ def clean(P1, train_raw, log):
     info.update(outliers_removed=removed, iqr_bounds=bounds)
     info["before_dedup"] = per_source(d)
 
+    # 5c. Deduplication (4.3 finding 7: reposts of the same vehicle)
     n0 = per_source(d)
     d = d.drop_duplicates("group_id", keep="first")
     n1 = per_source(d)
@@ -401,6 +483,8 @@ def clean(P1, train_raw, log):
     log.add("c", "4.3 (dupl.)", "deduplication: one row per group_id", d, detail(dup, "removed"))
     info["dedup_removed"] = dup
 
+    # 5d. Inspection-list rules (4.3, "Decision": removed in Phase 2)
+    # d1 usage vs age (Phase 1 section 6e): > 80,000 km per year of age; imputed km is not tested
     age = (d["listing_year"] - d["year"]).clip(lower=1)
     kpy = d["km"] / age
     m = kpy.gt(KM_PER_YEAR_MAX) & ~d["km_imputed"]
@@ -409,6 +493,11 @@ def clean(P1, train_raw, log):
     log.add("d1", "4.3 (usage)", f"> {KM_PER_YEAR_MAX:,} km per year of age removed", d,
             detail(info["kpy_removed"], "removed"))
 
+    # d2 contextual: Phase 1 used make + year and found that Model S/X were judged against Model 3
+    # (4.3 findings), so the peer group is make + MODEL + year, here within each source (markets and
+    # currencies differ, as in Phase 1, which ran per source). Rows with make or model "unknown" have
+    # no meaningful peer group and are not tested. MAD = 0 gives no z (not flagged).
+    # Only sources in CTX_SOURCES (Craigslist) are tested (see the constant above).
     keys = ["source", "make", "model", "year"]
     tested = d["make"].ne("unknown") & d["model"].ne("unknown") & d["source"].isin(CTX_SOURCES)
     t = d[tested][keys + ["price_cad", "km", "src_row"]].copy()
@@ -431,10 +520,14 @@ def clean(P1, train_raw, log):
     log.add("d2", "4.3 (context)", "CL: price vs make+model+year peers, robust z > 3.5", d,
             detail(info["ctx_removed"], "removed"))
 
+    # d2b typo rule for Toronto and Cars.com (replaces d2 there; see TYPO_SOURCES above)
     price_typed = np.where(d["source"].eq("toronto"), d["price_cad"], d["price_usd"])
     km_typed = np.where(d["source"].eq("toronto"), d["km"], d["odometer_mi"])
     rel = pd.Series(np.abs(price_typed - km_typed) / km_typed, index=d.index)
     near = d["source"].isin(TYPO_SOURCES) & ~d["km_imputed"] & rel.lt(TYPO_REL_DIFF)
+    # ... AND the price must be implausible for the car: > 3 x the median price of the same make + year
+    # in the same source (peer group of at least 5, computed on this train frame). A price that merely
+    # happens to equal the mileage (2019 BMW X5, 62,888 CAD / 63,000 km) is a normal price and is kept.
     peer_keys = ["source", "make", "year"]
     g = d.groupby(peer_keys)["price_cad"]
     peer_med = g.transform("median")
@@ -450,6 +543,7 @@ def clean(P1, train_raw, log):
             detail(info["typo_removed"], "removed")
             + "; " + detail(info["typo_near_only"], "kept, price within 1% of mileage but normal for peers"))
 
+    # d3 non-vehicles (4.3 findings: "super welder", "tow dolly")
     m = d["model"].str.contains(NON_VEHICLE, regex=True, na=False)
     info["nonveh_removed"] = per_source(d, m)
     info["nonveh_examples"] = d.loc[m, "model"].value_counts().head(5).to_dict()
@@ -457,17 +551,23 @@ def clean(P1, train_raw, log):
     log.add("d3", "4.3 (findings)", "non-vehicles (model has welder/dolly/trailer) removed", d,
             detail(info["nonveh_removed"], "removed"))
 
+    # d4 (4.1.2 / 4.3) model years before 1950 (Phase 1 flagged year < 1950 as implausible)
     m = d["year"].lt(MIN_YEAR)
     info["oldyear_removed"] = per_source(d, m)
     d = d[~m]
     log.add("d4", "4.1.2", f"model year < {MIN_YEAR} removed", d, detail(info["oldyear_removed"], "removed"))
 
+    # 5e0. Cylinders parsed from the Toronto / Cars.com engine text (see parse_cylinders)
     d, parsed, rejected = parse_cylinders(d)
     info["cyl_parsed"] = parsed
     info["cyl_parse_rejected"] = rejected
     log.add("e0", "4.4.2", "TO & CC: cylinders parsed from engine text", d,
             detail(parsed, "parsed") + (f"; {rejected} implausible values ignored" if rejected else ""))
 
+    # 5e. Cylinders (4.1.3: "imputation decided in Phase 2")
+    # Mode within make + model, computed on this train frame. Now that Toronto and Cars.com have parsed
+    # counts, the mode is taken over all three sources (a make + model's cylinder count does not depend
+    # on where it was listed) and fills every source. Ties -> fewer cylinders. No mode -> "unknown".
     known = d[d["cylinders"].notna() & d["make"].ne("unknown") & d["model"].ne("unknown")]
     vc = known.groupby(["make", "model", "cylinders"]).size().reset_index(name="n")
     vc["cyl_num"] = vc["cylinders"].astype(int)
@@ -484,16 +584,18 @@ def clean(P1, train_raw, log):
     log.add("e", "4.1.3", "cylinders -> mode of make+model (train), else 'unknown'", d,
             detail(by_mode, "filled by mode") + "; " + detail(left, "left unknown"))
 
+    # 5f. Toronto category normalization (4.4.3)
     d, changed = normalize_labels(d)
     info["labels"] = changed
     log.add("f", "4.4.3", "Toronto drive 4x4/4wd/awd -> 4wd; fuel labels -> 5 classes", d,
             ", ".join(f"{k} {fmt(v)}" for k, v in changed.items()) + " values recoded")
 
-    for c in CATS:
+    for c in CATS:   # anything recoded to missing above (none expected) ends as "unknown"
         d[c] = d[c].fillna("unknown")
     return d, info
 
 
+# Phase 1 reproduction check (full data only): same code, no split -> must match the report
 def reproduce_phase1(P1, H):
     res = {}
     for s in SOURCES:
@@ -506,6 +608,7 @@ def reproduce_phase1(P1, H):
     return res
 
 
+# Reporting
 def quantiles(frames):
     qs = [0, .01, .05, .25, .5, .75, .95, .99, 1]
     out = {}
@@ -668,6 +771,7 @@ def write_summary(path, log_df, info, gstats, split, repro, q, full_run, cl_samp
     Path(path).write_text("\n".join(L) + "\n")
 
 
+# Main
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cl-sample", type=int, default=None, help="random Craigslist rows to use (smoke test)")
@@ -684,6 +788,7 @@ def main():
     P1 = Phase1(PHASE1_SCRIPT, verbose=args.verbose)
     say(f"Loaded Phase 1 functions from {PHASE1_SCRIPT.name}")
 
+    # 1. load + harmonize
     CL, TO, CC = load(DEFAULT_PATHS, args.cl_sample)
     say(f"1. loaded  craigslist={len(CL):,}  toronto={len(TO):,}  carscom={len(CC):,}  ({time.time() - t0:.0f}s)")
     H = harmonize(P1, CL, TO, CC)
@@ -700,9 +805,11 @@ def main():
         say(f"   total retained before dedup {tot:,} (report Table 4.5: {PHASE1_TOTAL_RETAINED:,})"
             f" {'OK' if tot == PHASE1_TOTAL_RETAINED else 'MISMATCH'}")
 
+    # 2. group_id
     H["group_id"], gstats = make_group_id(H)
     say(f"2. group_id  {gstats}")
 
+    # 3. test split
     log = DCLog()
     say("\nDC log (rows after each step)")
     log.add("R0", "3 / T1", "raw rows, harmonized", H)
@@ -715,12 +822,15 @@ def main():
     log.add("T", "4.5", "test.parquet: 20% of vehicles, 1 row each", test,
             f"{fmt(len(test_groups))} vehicles; {fmt(in_test_group.sum())} listings held out")
 
+    # 4. train_raw
     train_raw = H[~in_test_group & H["price_cad"].notna()].copy()
     log.add("R2", "4.5", "train_raw: rows of non-test vehicles, price present", train_raw)
 
+    # 5. train_dc
     train_dc, info = clean(P1, train_raw, log)
     log.add("DC", "", "train_dc.parquet", train_dc)
 
+    # write
     test_out = to_schema(format_test(test))
     raw_out = to_schema(train_raw)
     dc_out = to_schema(train_dc)
@@ -731,6 +841,7 @@ def main():
     log_df = log.frame()
     log_df.to_csv(out / "dc_log.csv", index=False)
 
+    # 6. sanity checks
     say("\n6. Sanity checks")
     overlap_raw = set(raw_out["group_id"]) & set(test_out["group_id"])
     overlap_dc = set(dc_out["group_id"]) & set(test_out["group_id"])
@@ -770,6 +881,7 @@ def main():
     say(f"\n   Typo rule (d2b) removed {info['typo_removed']}:")
     say(info["typo_rows"].round(0).to_string(index=False))
 
+    # Known Toronto errors from report 4.3: rows left in each file
     known = {"2012 Mazda3 at 135,000 CAD / 134,980 km": lambda f: f["make"].eq("mazda") & f["model"].eq("mazda3")
              & f["year"].eq(2012) & f["price_cad"].eq(135_000),
              "2014 Dodge Viper at 220,890 CAD": lambda f: f["make"].eq("dodge") & f["model"].eq("viper")
