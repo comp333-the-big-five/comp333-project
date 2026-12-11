@@ -1,4 +1,4 @@
-# COMP 333 Project: Used Car Price Prediction (Phase 1)
+# COMP 333 Project: Used Car Price Prediction
 
 Regression task: predict the price of a used car, using three datasets taken from Kaggle
 (Autotrader Ontario, Cars.com USA, Craigslist USA). Phase 1 is delivered as a PDF report. This repository contains the data pipeline and tests used to support those results.
