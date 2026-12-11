@@ -1,15 +1,17 @@
-# COMP 333 Project: Used Car Price Prediction (Phase 1)
+# COMP 333 Project: Used Car Price Prediction
 
 Regression task: predict the price of a used car, using three datasets taken from Kaggle
 (Autotrader Ontario, Cars.com USA, Craigslist USA). Phase 1 is delivered as a PDF report. This repository contains the data pipeline and tests used to support those results.
 
 ## Team members
-Yasmeen Adi 				- 40223656 
-Wafa Shahid					- 40177773
-Malcolm Arcand Laliberté		- 26334792
-Tarek Barake				- 40214800
-Romain Corbel				- 40257534
-Prakhar Dixit				- 40327655
+| **Name** | **Student ID**|
+| :-- | :-- |
+| Yasmeen Adi  | 40223656 |
+| Wafa Shahid	 | 40177773 |
+| Malcolm Laliberté | 26334792 |
+| Tarek Barake	| 40214800 |
+| Romain Corbel | 40257534 |
+| Prakhar Dixit | 40327655 |
 
 ## Colab link
 
