@@ -1,0 +1,151 @@
+km,year,listing_year,make,model,fuel,transmission,condition,drive,type,title_status,cylinders,source,km_imputed,row_id
+235593.477504,2009.0,2021,chrysler,town & country,gas,automatic,unknown,fwd,van,clean,6,craigslist,False,401
+60535.47456,2014.0,2021,bmw,x1 xdrive28i,gas,automatic,excellent,4wd,unknown,clean,4,craigslist,False,651
+43130.419200000004,2017.0,2021,honda,civic lx,gas,automatic,like new,fwd,sedan,clean,unknown,craigslist,False,727
+32116.068864,2019.0,2021,kia,sorento lx sport utility 4d,gas,other,good,fwd,suv,clean,unknown,craigslist,False,1045
+215652.09600000002,2010.0,2021,audi,a6 3.0t quattro,gas,automatic,excellent,unknown,sedan,clean,unknown,craigslist,False,1460
+60913.6704,2019.0,2021,ram,1500,gas,automatic,like new,rwd,pickup,clean,8,craigslist,False,3067
+42271.029504000006,2018.0,2021,mercedes-benz,c-class,gas,automatic,excellent,rwd,sedan,clean,unknown,craigslist,False,3295
+160934.40000000002,2009.0,2021,ford,focus se,gas,manual,excellent,unknown,sedan,clean,unknown,craigslist,False,3703
+26320.82112,2019.0,2021,audi,q5 premium plus,gas,automatic,good,unknown,other,clean,4,craigslist,False,4028
+191854.726272,2013.0,2021,audi,a4,gas,automatic,unknown,fwd,sedan,clean,4,craigslist,False,4181
+159471.506304,2013.0,2021,mazda,mazda3,gas,automatic,excellent,fwd,sedan,clean,4,craigslist,False,4291
+243434.20147200002,2004.0,2021,lincoln,aviator lux,gas,automatic,excellent,unknown,suv,clean,8,craigslist,False,5136
+708.1113600000001,2020.0,2021,ford,f-150,gas,automatic,excellent,rwd,pickup,clean,8,craigslist,False,5541
+199558.65600000002,1982.0,2021,bmw,323i,gas,manual,good,rwd,coupe,clean,6,craigslist,False,6618
+143828.682624,2013.0,2021,cadillac,escalade esv premium,other,automatic,good,unknown,other,clean,8,craigslist,False,6829
+191642.29286400002,2013.0,2021,subaru,impreza,gas,manual,unknown,4wd,sedan,clean,4,craigslist,False,8359
+194864.199552,2015.0,2021,chevrolet,silverado 1500 crew cab,gas,automatic,unknown,4wd,pickup,clean,8,craigslist,False,8516
+295073.2224,2003.0,2021,honda,cr-v,gas,automatic,unknown,4wd,unknown,clean,unknown,craigslist,False,8673
+148455.546624,2009.0,2021,hyundai,santa fe,gas,automatic,excellent,fwd,suv,clean,6,craigslist,False,8965
+246551.5008,2010.0,2021,hyundai,genesis 3.8l v6,gas,automatic,unknown,rwd,sedan,rebuilt,6,craigslist,False,10403
+123789.13113600001,2015.0,2021,lincoln,mkx,gas,automatic,unknown,fwd,suv,clean,unknown,craigslist,False,10638
+213283.141632,2013.0,2021,chevrolet,suburban,other,automatic,unknown,rwd,suv,clean,unknown,craigslist,False,11954
+244679.83372800003,2004.0,2021,dodge,durango,gas,automatic,excellent,fwd,suv,clean,8,craigslist,False,12108
+117482.11200000001,2002.0,2021,chrysler,sebring convertible,gas,automatic,excellent,fwd,convertible,clean,6,craigslist,False,12246
+73870.498944,2017.0,2021,mercedes-benz,e 300 sedan,gas,automatic,excellent,rwd,sedan,clean,6,craigslist,False,12298
+49025.446272,2019.0,2021,subaru,ascent,gas,automatic,unknown,4wd,suv,clean,4,craigslist,False,12488
+85432.02624,2014.0,2021,mercedes-benz,ml-class,gas,automatic,unknown,unknown,suv,clean,unknown,craigslist,False,13032
+297728.64,2004.0,2021,lexus,es 330 sedan,gas,automatic,excellent,fwd,sedan,clean,6,craigslist,False,13047
+77248.512,2009.0,2021,mercedes-benz,c300,gas,automatic,excellent,unknown,unknown,clean,unknown,craigslist,False,13941
+24260.860800000002,2018.0,2021,mercedes-benz,gle-class,gas,automatic,unknown,unknown,suv,clean,unknown,craigslist,False,14079
+162381.200256,2016.0,2021,chevrolet,silverado 1500,gas,automatic,unknown,4wd,truck,clean,8,craigslist,False,14566
+388989.71020800003,2008.0,2021,ford,f250,diesel,automatic,excellent,4wd,pickup,clean,8,craigslist,False,14577
+80467.20000000001,1951.0,2021,chevrolet,bel air,gas,manual,fair,rwd,unknown,clean,6,craigslist,False,15046
+105321.90873600001,2015.0,2021,hyundai,sonata,gas,automatic,good,fwd,sedan,clean,4,craigslist,False,15298
+192203.95392,2007.0,2021,volvo,s40 2.4i,gas,automatic,unknown,unknown,sedan,clean,5,craigslist,False,15394
+82639.8144,2013.0,2021,mini,cooper hard-top coupe,gas,manual,unknown,unknown,unknown,clean,unknown,craigslist,False,16262
+58911.646464000005,2012.0,2021,volkswagen,cc vr6,gas,automatic,excellent,4wd,sedan,clean,6,craigslist,False,16423
+130136.383872,2012.0,2021,ford,e-series cargo,gas,automatic,unknown,rwd,van,clean,8,craigslist,False,16753
+188293.24800000002,2007.0,2021,dodge,nitro,gas,other,good,4wd,suv,clean,6,craigslist,False,16765
+200358.49996800002,2009.0,2021,mercedes-benz,benz e350,gas,automatic,excellent,4wd,sedan,clean,6,craigslist,False,16839
+193121.28,2007.0,2021,ford,f750 xl,diesel,automatic,unknown,unknown,unknown,clean,unknown,craigslist,False,17030
+1110506.905728,2012.0,2021,honda,fit,gas,automatic,unknown,unknown,unknown,clean,unknown,craigslist,False,17253
+66171.39724800001,2013.0,2021,audi,a5 convertible,gas,automatic,excellent,4wd,convertible,clean,4,craigslist,False,17507
+207541.00224,2006.0,2021,mini,cooper s john cooper works,gas,manual,unknown,fwd,unknown,clean,4,craigslist,False,17767
+199090.33689600002,2013.0,2021,ram,1500,gas,automatic,unknown,unknown,unknown,clean,unknown,craigslist,False,17877
+223206.35673600002,2013.0,2021,audi,a6,gas,automatic,unknown,unknown,unknown,clean,unknown,craigslist,False,18592
+123859.94227200001,2008.0,2021,buick,lacrosse cx,gas,automatic,unknown,fwd,unknown,clean,unknown,craigslist,False,19011
+249448.32,2012.0,2021,toyota,highlander limited,gas,automatic,like new,fwd,suv,clean,6,craigslist,False,19030
+106009.098624,2015.0,2021,jeep,grand cherokee,gas,automatic,unknown,4wd,suv,clean,6,craigslist,False,20342
+207122.57280000002,2012.0,2021,subaru,outback 3.6r limited,gas,automatic,excellent,4wd,suv,clean,6,craigslist,False,20949
+68440.57228800001,2016.0,2021,lexus,gs 350 sedan 4d,other,other,good,unknown,sedan,clean,unknown,craigslist,False,20954
+189902.592,2010.0,2021,toyota,corolla,gas,automatic,excellent,fwd,sedan,clean,4,craigslist,False,21231
+4828.032,2007.0,2021,dodge,charger srt8,gas,automatic,like new,rwd,coupe,clean,8,craigslist,False,22051
+116838.3744,2015.0,2021,honda,cr-v,gas,automatic,like new,4wd,suv,clean,4,craigslist,False,22207
+214042.752,1991.0,2021,unknown,1,gas,manual,good,fwd,convertible,clean,4,craigslist,False,22933
+288072.576,2006.0,2021,chevrolet,silverado,gas,automatic,good,4wd,unknown,clean,8,craigslist,False,23067
+283244.544,2012.0,2021,nissan,armada,gas,automatic,excellent,unknown,suv,clean,unknown,craigslist,False,24281
+185322.39897600003,2013.0,2021,volkswagen,jetta sedan,gas,automatic,good,fwd,sedan,clean,5,craigslist,False,24557
+169803.494784,2015.0,2021,honda,cr-v,gas,automatic,excellent,unknown,unknown,clean,4,craigslist,False,24872
+306259.772544,2014.0,2021,toyota,camry,gas,automatic,unknown,unknown,unknown,clean,unknown,craigslist,False,25708
+90403.289856,2014.0,2021,jeep,grand cherokee,gas,automatic,unknown,unknown,unknown,clean,unknown,craigslist,False,26647
+354055.68000000005,2007.0,2021,dodge,ram2500,diesel,manual,excellent,4wd,truck,rebuilt,unknown,craigslist,False,27172
+276807.168,2007.0,2021,audi,a6 4.2 quattro,gas,automatic,excellent,unknown,sedan,clean,unknown,craigslist,False,27403
+160934.40000000002,2009.0,2021,nissan,altima 2.5 s,gas,automatic,like new,unknown,sedan,clean,4,craigslist,False,27542
+189902.592,2015.0,2021,volkswagen,golf sportwagen tdi,diesel,automatic,excellent,fwd,unknown,clean,4,craigslist,False,28822
+52916.840064,2013.0,2021,nissan,versa,gas,automatic,excellent,unknown,unknown,clean,4,craigslist,False,29054
+125174.77632,2009.0,2021,ford,mustang convertible,gas,automatic,excellent,unknown,convertible,clean,6,craigslist,False,29358
+97540.730496,2017.0,2021,nissan,maxima sv,gas,automatic,unknown,unknown,unknown,clean,unknown,craigslist,False,29417
+195639.90336000003,2014.0,2021,buick,enclave,gas,automatic,excellent,unknown,suv,clean,6,craigslist,False,30307
+168981.12000000002,2012.0,2021,volkswagen,cc sport,gas,automatic,excellent,fwd,sedan,clean,4,craigslist,False,30493
+165762.432,2007.0,2021,jeep,compass escape mariner,gas,automatic,excellent,4wd,suv,clean,4,craigslist,False,30546
+201168.0,2013.0,2021,ram,1500 4x4,gas,automatic,good,4wd,pickup,clean,8,craigslist,False,30659
+5927.213952,2020.0,2021,audi,q5 45 tfsi titanium premium,other,other,good,unknown,suv,clean,unknown,craigslist,False,32104
+297567.70560000004,2002.0,2021,lexus,is300,gas,automatic,good,rwd,sedan,clean,6,craigslist,False,32106
+304326.95040000003,2004.0,2021,gmc,yukon denali xl awd,gas,automatic,unknown,unknown,unknown,clean,unknown,craigslist,False,32729
+160707.482496,2015.0,2021,acura,ilx,gas,automatic,good,fwd,suv,clean,4,craigslist,False,32829
+99982.10534400001,2008.0,2021,unknown,smart fortwo,gas,automatic,unknown,unknown,coupe,clean,unknown,craigslist,False,34042
+182086.008192,2014.0,2021,volkswagen,jetta,gas,automatic,excellent,fwd,sedan,clean,unknown,craigslist,False,34360
+139113.304704,2012.0,2021,land rover,evoque,gas,automatic,unknown,unknown,unknown,clean,unknown,craigslist,False,35427
+220480.12800000003,2007.0,2021,honda,cvr,gas,automatic,good,4wd,suv,clean,4,craigslist,False,35470
+124117.43731200001,2018.0,2021,ford,f-150 xlt 4x4,gas,automatic,excellent,4wd,unknown,salvage,6,craigslist,False,35935
+132120.705024,2017.0,2021,ram,1500 crew cab,gas,automatic,like new,rwd,truck,clean,8,craigslist,False,36601
+326720.97216,2012.0,2021,ford,f550,diesel,automatic,excellent,4wd,truck,clean,8,craigslist,False,37024
+207814.59072,2014.0,2021,chrysler,300,gas,automatic,excellent,fwd,unknown,rebuilt,unknown,craigslist,False,37146
+183045.177216,2013.0,2021,jeep,wrangler unlimi,gas,automatic,unknown,unknown,other,clean,unknown,craigslist,False,37156
+80579.85408,2016.0,2021,chevrolet,trax,gas,automatic,unknown,unknown,suv,clean,unknown,craigslist,False,37234
+6437.376,2020.0,2021,ford,mustang hpp ecoboost,gas,automatic,like new,unknown,unknown,lien,unknown,craigslist,False,37583
+194038.60608000003,2007.0,2021,toyota,yaris,gas,automatic,unknown,fwd,sedan,clean,4,craigslist,False,37800
+149668.992,2010.0,2021,honda,accord,gas,automatic,excellent,fwd,coupe,clean,4,craigslist,False,37916
+144840.96000000002,2002.0,2021,lincoln,towncar,gas,automatic,excellent,rwd,sedan,clean,8,craigslist,False,38092
+53108.352000000006,2017.0,2021,nissan,sentra,gas,automatic,unknown,unknown,unknown,clean,unknown,craigslist,False,38152
+225694.40256000002,2011.0,2021,lexus,ls 460,gas,automatic,unknown,rwd,sedan,clean,8,craigslist,False,38835
+57424.612608,2019.0,2021,ford,f-250,gas,automatic,unknown,4wd,truck,clean,unknown,craigslist,False,39155
+179663.94547200002,2016.0,2021,ram,3500,diesel,automatic,unknown,unknown,unknown,clean,unknown,craigslist,False,39634
+144776.58624,2012.0,2021,toyota,camry,gas,automatic,excellent,fwd,sedan,clean,4,craigslist,False,40029
+87366.45772800001,2010.0,2021,honda,accord sdn,gas,automatic,excellent,unknown,other,clean,4,craigslist,False,40077
+308994.048,2010.0,2021,toyota,tacoma,gas,automatic,good,rwd,unknown,clean,4,craigslist,False,40283
+99328.71168000001,2017.0,2021,dodge,charger,gas,automatic,unknown,rwd,sedan,clean,unknown,craigslist,False,40609
+522275.58028800006,2003.0,2021,ford,f-350,diesel,automatic,good,4wd,truck,clean,8,craigslist,False,40969
+97848.1152,2016.0,2021,audi,q5 preminum,gas,automatic,good,4wd,suv,lien,4,craigslist,False,42610
+105359.0,2018.0,2023,audi,s5,gas,automatic,unknown,4wd,convertible,unknown,unknown,toronto,False,43430
+69000.0,2019.0,2023,audi,q8,hybrid,automatic,unknown,4wd,suv,unknown,6,toronto,False,43435
+243845.0,2014.0,2023,audi,a7,diesel,automatic,unknown,4wd,hatchback,unknown,6,toronto,False,43454
+122000.0,2005.0,2023,audi,a6,gas,automatic,unknown,4wd,sedan,unknown,8,toronto,False,43582
+56052.0,2019.0,2023,volvo,v90,gas,automatic,unknown,4wd,wagon,unknown,4,toronto,False,43612
+59.0,2023.0,2023,volvo,v60,unknown,unknown,unknown,unknown,unknown,unknown,4,toronto,False,43637
+68000.0,2021.0,2023,bmw,x5,gas,automatic,unknown,4wd,suv,unknown,unknown,toronto,False,43715
+90.0,2023.0,2023,bmw,x1,gas,automatic,unknown,4wd,suv,unknown,4,toronto,False,43874
+80688.0,2018.0,2023,chevrolet,colorado,gas,automatic,unknown,4wd,truck,unknown,6,toronto,False,44027
+18217.0,2021.0,2023,porsche,macan,gas,automatic,unknown,4wd,suv,unknown,4,toronto,False,44263
+115000.0,2019.0,2023,mazda,mazda3,gas,automatic,unknown,4wd,hatchback,unknown,4,toronto,False,44311
+111955.0,2017.0,2023,mazda,cx-5,gas,automatic,unknown,4wd,suv,unknown,4,toronto,False,44348
+59362.0,2018.0,2023,mercedes-benz,gle-class,gas,automatic,unknown,4wd,suv,unknown,6,toronto,False,44537
+50000.0,2018.0,2023,mercedes-benz,amg,gas,automatic,unknown,4wd,suv,unknown,6,toronto,False,44639
+80000.0,2017.0,2023,mercedes-benz,glc,gas,automatic,unknown,4wd,suv,unknown,6,toronto,False,44671
+26000.0,2021.0,2023,subaru,wrx,gas,manual,unknown,4wd,sedan,unknown,unknown,toronto,False,44836
+102303.0,2015.0,2023,dodge,grand,gas,automatic,unknown,unknown,mini-van,unknown,6,toronto,False,44891
+148828.0,2016.0,2023,dodge,challenger,gas,automatic,unknown,rwd,coupe,unknown,unknown,toronto,False,44894
+92355.0,2019.0,2023,ford,edge,gas,automatic,unknown,4wd,suv,unknown,unknown,toronto,False,45160
+110015.0,2019.0,2023,honda,civic,gas,automatic,unknown,fwd,sedan,unknown,4,toronto,False,45458
+20000.0,2022.0,2023,honda,accord,gas,automatic,unknown,fwd,sedan,unknown,unknown,toronto,False,45614
+56631.0,2020.0,2023,hyundai,elantra,gas,automatic,unknown,fwd,sedan,unknown,unknown,toronto,False,45738
+40650.0,2022.0,2023,hyundai,elantra,gas,automatic,unknown,fwd,sedan,unknown,4,toronto,False,45781
+127000.0,2013.0,2023,hyundai,tucson,gas,automatic,unknown,fwd,suv,unknown,4,toronto,False,45981
+133000.0,2016.0,2023,hyundai,genesis,unknown,unknown,unknown,unknown,unknown,unknown,unknown,toronto,False,45986
+175398.0,2013.0,2023,jaguar,xf,gas,automatic,unknown,4wd,sedan,unknown,unknown,toronto,False,46079
+34578.0,2020.0,2023,jaguar,f-pace,gas,automatic,unknown,4wd,suv,unknown,unknown,toronto,False,46085
+116267.0,2016.0,2023,jeep,cherokee,gas,automatic,unknown,fwd,suv,unknown,4,toronto,False,46097
+12.0,2023.0,2023,jeep,wrangler,gas,automatic,unknown,4wd,suv,unknown,4,toronto,False,46147
+5.0,2023.0,2023,jeep,grand,gas,automatic,unknown,4wd,suv,unknown,8,toronto,False,46170
+156052.0,2013.0,2023,kia,sportage,gas,automatic,unknown,fwd,suv,unknown,4,toronto,False,46305
+147823.0,2018.0,2023,nissan,sentra,gas,automatic,unknown,fwd,sedan,unknown,4,toronto,False,46532
+320000.0,2011.0,2023,volkswagen,jetta,diesel,automatic,unknown,fwd,sedan,unknown,unknown,toronto,False,46800
+193000.0,2015.0,2023,volkswagen,passat,diesel,automatic,unknown,fwd,sedan,unknown,unknown,toronto,False,46826
+30651.0,2022.0,2023,volvo,s60,unknown,automatic,unknown,4wd,sedan,unknown,4,toronto,False,46838
+4543.1781120000005,2023.0,2023,ford,f-150 xlt,gas,automatic,unknown,unknown,unknown,unknown,6,carscom,False,46856
+32241.597696,2019.0,2023,land,rover discovery hse,gas,automatic,unknown,unknown,unknown,unknown,unknown,carscom,False,46911
+83846.8224,2018.0,2023,lexus,gx 460 base,gas,automatic,unknown,unknown,unknown,unknown,8,carscom,False,46927
+4010.4852480000004,2021.0,2023,bmw,x3 xdrive30i,gas,automatic,unknown,unknown,unknown,unknown,unknown,carscom,False,46932
+237521.47161600002,2005.0,2023,buick,rainier cxl,gas,automatic,unknown,unknown,unknown,unknown,6,carscom,False,47022
+64233.747072000006,2020.0,2023,hyundai,tucson limited,gas,automatic,unknown,unknown,unknown,unknown,4,carscom,False,47025
+131966.208,2005.0,2023,ford,thunderbird premium,gas,automatic,unknown,unknown,unknown,unknown,8,carscom,False,47033
+223698.81600000002,2001.0,2023,chevrolet,s-10 ls crew cab,gas,automatic,unknown,unknown,unknown,unknown,6,carscom,False,47043
+58850.491392,2012.0,2023,mazda,mx-5 miata grand touring,gas,manual,unknown,unknown,unknown,unknown,4,carscom,False,47062
+145846.80000000002,2004.0,2023,toyota,avalon xls,gas,automatic,unknown,unknown,unknown,unknown,6,carscom,False,47160
+57936.384000000005,2014.0,2023,porsche,cayenne s,gas,automatic,unknown,unknown,unknown,unknown,8,carscom,False,47229
+84772.1952,2001.0,2023,ford,mustang gt,gas,manual,unknown,unknown,unknown,unknown,8,carscom,False,47489
+46670.976,2020.0,2023,land,rover range rover swb,hybrid,automatic,unknown,unknown,unknown,unknown,6,carscom,False,47529
+312658.524288,2000.0,2023,nissan,maxima gle,gas,automatic,unknown,unknown,unknown,unknown,6,carscom,False,47540
+279143.93548800005,2004.0,2023,toyota,matrix xr,gas,automatic,unknown,unknown,unknown,unknown,4,carscom,False,47585
