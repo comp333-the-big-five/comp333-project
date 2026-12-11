@@ -1,6 +1,7 @@
 # Stage 1: Data integration
 
 ChatGPT (model: GPT 6.2): https://chatgpt.com/share/6b1b677b-4198-83ea-be2b-529edaf72eb2
+
 Claude (model: Sonnet 5.5): https://claude.ai/share/1e50e9da-df6f-4e26-97a4-057dbafb4a52
 
 ## What we asked
