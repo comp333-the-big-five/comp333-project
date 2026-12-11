@@ -49,6 +49,19 @@ Present your answers in a table with these columns:
 Record | Missing field | Suggested value | Confidence | Reasoning | Recognition or educated guess.   
 
 
-### Sonnet 5.5 Response:   
+### Sonnet 5.5 Response:  
+
+![alt text](image-5.png)    
+
+![alt text](image-6.png)   
+
+![alt text](image-7.png)   
+
+![alt text](image-8.png)  
+
+
+
+
+### Analysis and Discussion:  
 
 Claude has no records of any of the five vehicle records and could not find any of the ten missing values. For each vehicle record it was unable to provide the odometer reading or the paint colour. A, C, and E were three of the examples where it did give approximate mileage bands. It used assumptions about the car's age and price, and general norms from the used car market, rather than any recollection of actual adverts. There were some listings of colours available for some of the models, but the bot never matched these to particular listings. It is clear from the responses provided by Claude that it distinguishes between using data and making a realistic assumption about a record, and having access to that record, suggesting that it has general knowledge about the used car market but not specific information about the records in the study.
