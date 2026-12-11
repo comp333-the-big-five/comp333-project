@@ -12,7 +12,7 @@
 | Familiarity with Cars.com datasets | Low confidence | Low confidence |
 | Claimed knowledge of individual records | No | No |
 
-### My Analysis of the Differences
+### Our Analysis of the Differences
 
 There are a few differences between the two responses:
 
