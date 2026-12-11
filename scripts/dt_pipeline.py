@@ -160,7 +160,7 @@ def main():
     data = PHASE / "dc_output"
     train = pd.read_parquet(data / "train_dc.parquet")
     test = pd.read_parquet(data / "test.parquet")
-    if (len(train), len(test)) != (189_575, 47_614):
+    if (len(train), len(test)) != (189_569, 47_614):
         raise ValueError("Use the full Phase II cleaned training set and fixed test set.")
     if not test.group_id.is_unique or not set(train.group_id).isdisjoint(test.group_id):
         raise ValueError("Expected distinct test vehicles with no overlap with training.")

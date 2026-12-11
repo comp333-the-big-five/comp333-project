@@ -248,9 +248,13 @@ def harmonize(P1, CL, TO, CC):
     to["src_row"] = TO.index
     # Toronto Drivetrain goes into `drive` (lowercased only here; normalized in step 5f, 4.4.3)
     to["drive"] = TO["Drivetrain"]
+    TO_TYPE_MAP = {"minivan": "mini-van", "station wagon": "wagon", "crew cab": "pickup",
+                   "regular cab": "pickup", "extended cab": "pickup", "truck crew cab": "pickup"}
+    to["type"] = TO["Body Type"].str.strip().str.lower().replace(TO_TYPE_MAP)   # LLM review: Body Type was never mapped; labels aligned to Craigslist
     to["engine_raw"] = TO["Engine"]     # kept only to parse cylinders (step 5e0); not in the schema
     cc = P1.harmonize_cc(CC)
     cc["src_row"] = CC.index
+    cc["listing_year"] = P1.CARSCOM_RATE_YEAR   # LLM review: use 2023, same as the exchange rate
     cc["engine_raw"] = CC["engine"]
     for name, d in [("craigslist", cl), ("toronto", to), ("carscom", cc)]:
         if d is None:
@@ -768,14 +772,14 @@ def write_summary(path, log_df, info, gstats, split, repro, q, full_run, cl_samp
         rows = [{"source": s, **repro[s], "phase1_retained": PHASE1_EXPECTED[s]["retained"]} for s in SOURCES]
         L.append(md_table(pd.DataFrame(rows)))
         L.append("")
-    Path(path).write_text("\n".join(L) + "\n")
+    Path(path).write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 # Main
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cl-sample", type=int, default=None, help="random Craigslist rows to use (smoke test)")
-    ap.add_argument("--out", default=str(HERE / "dc_output"), help="output folder")
+    ap.add_argument("--out", default=str(HERE.parent / "data" / "dc_output"), help="output folder")
     ap.add_argument("--sample-rows", type=int, default=10_000)
     ap.add_argument("--skip-phase1-check", action="store_true")
     ap.add_argument("--verbose", action="store_true", help="print the Phase 1 functions' own logs")

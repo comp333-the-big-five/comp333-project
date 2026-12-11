@@ -1,0 +1,21 @@
+step,report_section,action,craigslist,toronto,carscom,total,detail
+R0,3 / T1,"raw rows, harmonized",426880,24198,4009,455087,
+R1,4.5 / 4.1.2,"minimally valid rows (test pool), no odometer sentinels",371769,21960,3611,397340,"excluded only for a sentinel odometer: craigslist 2,842, carscom 2"
+T,4.5,"test.parquet: 20% of vehicles, 1 row each",43317,3534,763,47614,"47,614 vehicles; 79,869 listings held out"
+R2,4.5,"train_raw: rows of non-test vehicles, price present",352205,19767,3246,375218,
+a1,4.1.2,"text placeholders ('–', '-', 'not supported') -> missing",352205,19767,3246,375218,"rows recoded: craigslist 62, carscom 38"
+a2,4.1.3,price <= 0 dropped (target missing),319625,19767,3246,342638,"dropped: craigslist 32,580"
+a3,4.1.3,model year missing dropped,318452,19767,3246,341465,"dropped: craigslist 1,173"
+a4,4.1.3,km <= 0 / missing -> median km of model year (train),318452,19767,3246,341465,"km imputed: craigslist 3,307, toronto 916"
+a5,4.1.3,categorical missing -> 'unknown',318452,19767,3246,341465,"cells filled: craigslist 412,744, toronto 63,131, carscom 16,413"
+b,4.3 / T4.5,outliers: CL domain rule; TO & CC 1.5xIQR log(price),297276,19198,3190,319664,"removed: craigslist 21,176, toronto 569, carscom 56"
+c,4.3 (dupl.),deduplication: one row per group_id,172947,15450,3190,191587,"removed: craigslist 124,329, toronto 3,748"
+d1,4.3 (usage),"> 80,000 km per year of age removed",172670,15438,3183,191291,"removed: craigslist 277, toronto 12, carscom 7"
+d2,4.3 (context),"CL: price vs make+model+year peers, robust z > 3.5",171629,15438,3183,190250,"removed: craigslist 1,041"
+d2b,4.3 (findings),TO & CC: price = mileage (1%) and > 3x make+year median,171629,15436,3183,190248,"removed: toronto 2; kept, price within 1% of mileage but normal for peers: toronto 69, carscom 12"
+d3,4.3 (findings),non-vehicles (model has welder/dolly/trailer) removed,171620,15436,3183,190239,removed: craigslist 9
+d4,4.1.2,model year < 1950 removed,170951,15435,3183,189569,"removed: craigslist 669, toronto 1"
+e0,4.4.2,TO & CC: cylinders parsed from engine text,170951,15435,3183,189569,"parsed: toronto 11,274, carscom 2,852; 1 implausible values ignored"
+e,4.1.3,"cylinders -> mode of make+model (train), else 'unknown'",170951,15435,3183,189569,"filled by mode: craigslist 48,550, toronto 3,726, carscom 101; left unknown: craigslist 10,976, toronto 435, carscom 230"
+f,4.4.3,Toronto drive 4x4/4wd/awd -> 4wd; fuel labels -> 5 classes,170951,15435,3183,189569,"toronto drive 9,057, toronto fuel 2,669, carscom fuel 2,756 values recoded"
+DC,,train_dc.parquet,170951,15435,3183,189569,
