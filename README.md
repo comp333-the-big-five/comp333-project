@@ -15,7 +15,8 @@ Regression task: predict the price of a used car, using three datasets taken fro
 
 ## Colab link
 
-https://colab.research.google.com/drive/1zY6uf8ir7SfEaRKibrvmJzzhbtWw8ceB#scrollTo=d87c9f4b
+https://colab.research.google.com/drive/1EYgRwbjgUHHXLRfNgo9chGiNJKondm1H?usp=sharing
+
 
 ## LLMs used
 
