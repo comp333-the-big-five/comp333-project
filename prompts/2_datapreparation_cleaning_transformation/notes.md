@@ -30,3 +30,6 @@ Both said to use a validation set, to correct the bias when converting log price
 
 ## Not done
 Rebuilding the validation set, measuring each cleaning step on its own, and filling test cylinders from the training mode. These would change the cleaning pipeline and everything after it.
+
+## In the final pipeline
+The figures above come from the stage notebook (gradient boosting with seed 0) and are only comparable with each other. The final pipeline (`notebooks/comp333_pipeline.ipynb`) reruns every stage with seed 42 and a 3-fold correction. There, log price with the correction (factor 1.0529) raises test RMSE from 7,914.71 to 8,017.97 (+103.26) and lowers MAE from 5,025.26 to 4,919.58. The two runs differ only in the random seed and the number of folds, so the RMSE effect of the log target on its own is small and not stable. The modeling stage re-tested the target with tuned models and chose the original price, which needs no correction (`prompts/3_modeling_and_testing/notes.md`).

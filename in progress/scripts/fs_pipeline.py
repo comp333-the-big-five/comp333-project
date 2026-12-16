@@ -9,7 +9,7 @@ from sklearn.model_selection import KFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OrdinalEncoder
 
-DATA = Path(__file__).resolve().parent.parent / "data" / "dc_output"
+DATA = Path(__file__).resolve().parents[2] / "data" / "dc_output"
 
 NUM = ["year", "km"]
 CAT = ["make", "fuel", "transmission", "condition", "drive", "type", "title_status", "cylinders", "source"]

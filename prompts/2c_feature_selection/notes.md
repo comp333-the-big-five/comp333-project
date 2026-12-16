@@ -20,5 +20,5 @@
 - Kept all 11 current features, aagainst the LLMs suggestions to remove cylinders, because removing each made RMSE worse
 
 ## Measured effect
-- RMSE tested: 7528.37 
-- Therefore, it is lower than 2b section.
+- Test RMSE with `model` added: 7,553.54, down 464.43 from 2b (8,017.97). MAE 4,919.58 → 4,541.22.
+- These are the final pipeline's figures (`notebooks/comp333_pipeline.ipynb`, section 2c), which reruns every stage with the same seed (42) and a 3-fold bias correction. The stage's own run (`in progress/scripts/fs_pipeline.py`, seed 0, 5-fold correction) gave 7,528.37; the decision is the same either way.

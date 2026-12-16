@@ -24,3 +24,6 @@ Both LLMs independently found two bugs.
 - test (47,614) and train_raw (375,218): same rows. train_dc: 189,575 → 189,569 (6 fewer Cars.com rows, removed by the 80,000 km/year rule because the cars are now younger).
 - 2a Cleaning RMSE: 8,003.96 → 8,182.70 (+178.74, worse). Toronto MAE: 7,531 → 8,761.
 - Likely reason: "unknown" type acted as a Toronto flag. Now Toronto SUVs share a label with cheaper US Craigslist SUVs.
+
+## In the final pipeline
+The figures above come from the stage notebook (gradient boosting with seed 0) and are only comparable with each other. The final pipeline (`notebooks/comp333_pipeline.ipynb`) uses the fixed data (189,569 cleaned rows) and seed 42 for every stage: data cleaning scores a test RMSE of 7,914.71 there.

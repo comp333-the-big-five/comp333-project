@@ -16,7 +16,7 @@ from pathlib import Path
 import pandas as pd
 from fdtooldf.runner import run_fdtool
 
-DB = Path(__file__).resolve().parent.parent / "db" / "cars.sqlite"
+DB = Path(__file__).resolve().parents[2] / "db" / "cars.sqlite"
 
 TABLES = [
     ("autotrader_ontario_originaldata",

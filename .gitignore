@@ -1,5 +1,6 @@
 data/*
 !data/dc_output/
+!data/README.md
 downloads/
 db/
 __pycache__/
