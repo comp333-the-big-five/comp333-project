@@ -21,7 +21,7 @@ The same two LLMs were used for every stage: **ChatGPT (GPT 6.2)** and **Claude 
 https://colab.research.google.com/drive/1EYgRwbjgUHHXLRfNgo9chGiNJKondm1H?usp=sharing
 
 ## Slides
-https://docs.google.com/presentation/d/1iLq8KmZ9TVHX3G0qJaGajxM9rqcdQlvriz7IgW8gYJs/edit?slide=id.p1#slide=id.p1
+https://docs.google.com/presentation/d/11ChwZCFkKTJyzj9KOTkJO-y8T0DeI-NFNrS8liDYZgc/edit?usp=sharing
 
 ### `prompts/`
 
