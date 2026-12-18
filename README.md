@@ -72,7 +72,9 @@ Both LLMs have a lower plain RMSE, mostly because of our large error on the 15 C
 
 ## Run the final pipeline
 
-Open `notebooks/comp333_pipeline.ipynb` in Colab (or Jupyter from the repository root) and run all cells. It reads `data/dc_output/`, or asks for `dc_output.zip` on Colab. The figures in this README were produced with scikit-learn 1.6.1 and pandas 2.2.3 (Colab's versions); newer scikit-learn versions give slightly different gradient boosting results.
+Open `notebooks/comp333_pipeline.ipynb` in Colab (or Jupyter from the repository root) and run all cells: about 3 minutes on a laptop, about 5 on Colab's free CPU. It reads `data/dc_output/` from a clone of the repository, or downloads it from GitHub, so nothing needs to be uploaded. The figures in this README were produced with scikit-learn 1.6.1 and pandas 2.2.3 (Colab's versions); newer scikit-learn versions give slightly different gradient boosting results.
+
+The notebook has one section per stage (Stage 0 data discovery, Stage 1 integration, Stage 2 preparation with 2a–2c, Stage 3 modeling, Stage 4 testing), plus verification, the two-LLM comparison and the results. Each stage opens with what the LLMs recommended, how we checked it and what we decided, and the checks behind each decision run in the notebook. For the live demo, run section 2c (feature selection): it prints the new test RMSE and the change from 2b.
 
 `python scripts/score_direct.py` rescores the direct LLM comparison from the files in `prompts/4_testing_direct_prediction/samples/` and writes the same two `results/` files as the notebook.
 

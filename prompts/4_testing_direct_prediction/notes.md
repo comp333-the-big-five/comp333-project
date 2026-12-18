@@ -15,7 +15,7 @@ ChatGPT said it combined CatBoost and ridge regression models with three-fold cr
 
 ## Results
 
-Scored on the same 150 rows by the final notebook (`notebooks/comp333_pipeline.ipynb`, section 4) and by `scripts/score_direct.py`, which write the same `results/direct_llm_comparison.csv` and `results/direct_llm_comparison_by_source.csv`. Our pipeline here is the final model (tuned HGB, original price; test RMSE 7,130.03 on all 47,614 test cars).
+Scored on the same 150 rows by the final notebook (`notebooks/comp333_pipeline.ipynb`, Stage 4) and by `scripts/score_direct.py`, which write the same `results/direct_llm_comparison.csv` and `results/direct_llm_comparison_by_source.csv`. Our pipeline here is the final model (tuned HGB, original price; test RMSE 7,130.03 on all 47,614 test cars).
 
 | | RMSE | MAE | Source-weighted RMSE |
 |---|---|---|---|

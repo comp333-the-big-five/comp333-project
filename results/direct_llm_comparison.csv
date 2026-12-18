@@ -1,5 +1,5 @@
 who,RMSE,MAE,mean signed error,source-weighted RMSE
 ChatGPT,7624.0,5311.0,160.0,7086.0
 Claude,8016.0,5663.0,-3915.0,8354.0
-Our pipeline (final model),9864.0,5140.0,1978.0,6925.0
+Our pipeline (final model),9334.0,5022.0,2067.0,6838.0
 Median price,21604.0,15055.0,-9395.0,16977.0
